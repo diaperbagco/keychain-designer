@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design your name tag — DiaperBagCo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@300;400;500;600&family=Titan+One&family=Chewy&family=Baloo+2:wght@800&family=Fredoka:wght@600&family=Luckiest+Guy&family=Pacifico&family=Lobster&family=Courgette&family=Leckerli+One&family=Yellowtail&family=Satisfy&family=Grand+Hotel&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --paper:#ECEEE8;
+  --card:#F8F9F5;
+  --ink:#1E2A24;
+  --ink-2:#5E6C63;
+  --line:#CDD4C6;
+  --accent:#1F5F72;
+  --accent-soft:#DBE8EC;
+  --warn:#A8501B;
+  --warn-soft:#F6E7D9;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 0 44px}
+
+/* ---------- Stage ---------- */
+.stage{
+  position:relative;height:min(56vh,470px);min-height:300px;
+  background:radial-gradient(120% 90% at 50% 12%, #FFFFFF 0%, #F2F4EF 42%, #DFE4DA 100%);
+  border-bottom:1px solid var(--line);
+  overflow:hidden;touch-action:none;cursor:grab;
+}
+.stage.dragging{cursor:grabbing}
+.stage canvas{display:block;width:100%;height:100%}
+.stage-meta{
+  position:absolute;left:0;right:0;bottom:0;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
+  padding:12px 18px;pointer-events:none;
+}
+#dims{
+  font-family:"Fraunces",Georgia,serif;font-variation-settings:'SOFT' 60,'WONK' 1;
+  font-size:15px;color:var(--ink-2);
+  background:rgba(255,255,255,.7);border-radius:999px;padding:3px 11px;
+  backdrop-filter:blur(3px);
+}
+.hint{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);opacity:.65}
+.stage-empty{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-family:"Fraunces",Georgia,serif;font-size:19px;color:var(--ink-2);
+  font-variation-settings:'SOFT' 80,'WONK' 1;pointer-events:none;
+}
+.stage-empty[hidden]{display:none}
+
+/* ---------- Panel ---------- */
+.panel{padding:26px 18px 0;max-width:640px;margin:0 auto}
+.eyebrow{margin:0 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:500}
+h1{
+  margin:0 0 22px;font-family:"Fraunces",Georgia,serif;font-weight:700;
+  font-variation-settings:'SOFT' 70,'WONK' 1;
+  font-size:clamp(28px,7vw,38px);line-height:1.05;letter-spacing:-.015em;
+}
+.field{margin-bottom:22px}
+.field-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px}
+label,.label{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-2);font-weight:500}
+.pick{font-size:13px;color:var(--ink);letter-spacing:0;text-transform:none}
+input[type=text]{
+  width:100%;padding:14px 16px;font:inherit;font-size:18px;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);
+}
+input[type=text]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#code{font-size:13.5px;color:var(--ink-2);background:#fff}
+
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:520px){.chips{grid-template-columns:repeat(3,1fr)}}
+.chip{
+  appearance:none;border:1px solid var(--line);background:var(--card);
+  border-radius:var(--r);padding:14px 8px 9px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;overflow:hidden;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.chip .sample{font-size:24px;line-height:1.15;color:var(--ink);white-space:nowrap}
+.chip .nm{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.swatches{display:flex;flex-wrap:wrap;gap:9px}
+.sw{
+  width:42px;height:42px;border-radius:12px;cursor:pointer;padding:0;
+  border:1px solid rgba(30,42,36,.20);position:relative;overflow:hidden;
+  transition:transform .12s ease;
+}
+.sw:active{transform:scale(.94)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--accent)}
+.sw:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px;gap:4px}
+.seg button{appearance:none;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink-2);padding:8px 15px;border-radius:10px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.check{margin:0 0 20px;padding:12px 14px;border-radius:var(--r);font-size:14px;
+  background:var(--warn-soft);color:var(--warn);border:1px solid rgba(168,80,27,.22)}
+.check[hidden]{display:none}
+
+.actions{display:flex;flex-direction:column;gap:10px;margin:24px 0 0}
+.btn{appearance:none;font:inherit;font-size:16px;font-weight:500;padding:15px 20px;
+  border-radius:var(--r);cursor:pointer;border:1px solid transparent;transition:opacity .15s}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{opacity:.9}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fineprint{margin:16px 0 0;font-size:13px;color:var(--ink-2)}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);
+  background:var(--ink);color:#F8F9F5;padding:12px 18px;border-radius:999px;
+  font-size:14px;max-width:88vw;text-align:center;z-index:20;
+  transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.toast.show{transform:translate(-50%,0)}
+
+@media(min-width:900px){
+  .wrap{display:grid;grid-template-columns:1.15fr .85fr;align-items:start;padding-bottom:0}
+  .stage{height:100vh;position:sticky;top:0;border-bottom:0;border-right:1px solid var(--line)}
+  .panel{padding:56px 44px 60px;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <section class="stage" id="stage">
+    <canvas id="view"></canvas>
+    <div class="stage-empty" id="stageEmpty">Type a name to see it</div>
+    <div class="stage-meta">
+      <span id="dims"></span>
+      <span class="hint">Drag to spin</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1>Design your name tag</h1>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="name">Name</label>
+        <span class="pick"><span id="count">0</span>/<span id="max"></span></span>
+      </div>
+      <input type="text" id="name" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Raelynn">
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span class="label">Font</span><span class="pick" id="fontPick"></span></div>
+      <div class="chips" id="fonts"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span class="label">Base color</span><span class="pick" id="basePick"></span></div>
+      <div class="swatches" id="baseColors"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span class="label">Letter color</span><span class="pick" id="textPick"></span></div>
+      <div class="swatches" id="textColors"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span class="label">Border width</span></div>
+      <div class="seg" id="outlines"></div>
+    </div>
+
+    <p class="check" id="check" hidden></p>
+
+    <div class="field">
+      <div class="field-head"><label for="code">Your design</label></div>
+      <input type="text" id="code" readonly>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="add">Copy design &amp; add to cart</button>
+      <button class="btn ghost" id="png">Save preview image</button>
+    </div>
+    <p class="fineprint" id="fineprint"></p>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ==========================================================
+   DIAPERBAGCO — ACRYLIC NAME TAG CONFIGURATOR
+   Laser-cut cast acrylic. 1/8" base + 1/8" raised letters.
+   Everything worth changing lives in CONFIG.
+   ========================================================== */
+const CONFIG = {
+  brandLine: 'DiaperBagCo \u00b7 Lake Havasu City',
+
+  // Your Square Online item. Add a REQUIRED text modifier to that item
+  // (Square Dashboard > Items > Modifiers > "Typing text into a text box")
+  // so the pasted design code lands on the order ticket.
+  squareItemUrl: 'https://www.diaperbagco.com/product/name-keychain/3FKN2RPJTDQZQSDPWDVWC4ET',
+
+  maxChars: 14,
+
+  // ---- physical spec, inches -------------------------------------
+  maxWidthIn:  3.5,     // longest dimension you cut
+  maxHeightIn: 1.5,     // tallest you cut
+  sheetIn:     0.125,   // 1/8" acrylic, both layers
+  lugOuterIn:  0.16,    // keyring lug radius
+  lugHoleIn:   0.075,   // hole radius
+  lugInsetIn:  0.10,    // ~2.5mm — nudges the lug in and down onto the tag
+  lugClearIn:  0.02,    // keep this much bare base around the hole
+  showRing:     false,  // split ring through the hole
+  minCapIn:    0.40,    // warn below this letter height
+  emPx:        200,     // raster em size; real scale is derived per name
+
+  borders: [
+    { label: '1/8"',  value: 0.125  },
+    { label: '3/16"', value: 0.1875 },
+    { label: '1/4"',  value: 0.25   }
+  ],
+  defaultBorder: 0.125,
+
+  fonts: [
+    { name: 'Titan One',    css: '"Titan One"',    weight: 400, note: 'Bubble' },
+    { name: 'Chewy',        css: '"Chewy"',        weight: 400, note: 'Bubble' },
+    { name: 'Baloo',        css: '"Baloo 2"',      weight: 800, note: 'Bubble' },
+    { name: 'Fredoka',      css: '"Fredoka"',      weight: 600, note: 'Bubble' },
+    { name: 'Luckiest Guy', css: '"Luckiest Guy"', weight: 400, note: 'Bubble' },
+    { name: 'Pacifico',     css: '"Pacifico"',     weight: 400, note: 'Script' },
+    { name: 'Lobster',      css: '"Lobster"',      weight: 400, note: 'Script' },
+    { name: 'Courgette',    css: '"Courgette"',    weight: 400, note: 'Script' },
+    { name: 'Leckerli One', css: '"Leckerli One"', weight: 400, note: 'Script' },
+    { name: 'Yellowtail',   css: '"Yellowtail"',   weight: 400, note: 'Script' },
+    { name: 'Satisfy',      css: '"Satisfy"',      weight: 400, note: 'Script' },
+    { name: 'Grand Hotel',  css: '"Grand Hotel"',  weight: 400, note: 'Script' }
+  ],
+
+  /* Colors sampled from your own sheets against a white reference.
+     finish  : 'gloss' | 'matte'
+     pattern : null | {type:'checker', a, b, perInch} | {type:'marble', vein}
+     core    : color of the cut edge (printed sheets show their core) */
+  colors: [
+    { name: 'White',           hex:'#F6F7F5', finish:'gloss' },
+    { name: 'Black',           hex:'#1A1A1D', finish:'gloss' },
+    { name: 'Blush Pink',      hex:'#F0A8AA', finish:'gloss' },
+    { name: 'Hot Pink',        hex:'#EC4F6E', finish:'gloss' },
+    { name: 'Firetruck Red',   hex:'#B01527', finish:'gloss' },
+    { name: 'Desert Tan',      hex:'#D8B68F', finish:'gloss' },
+    { name: 'Brown',           hex:'#3D2A24', finish:'gloss' },
+    { name: 'Slime Green',     hex:'#6BBE28', finish:'gloss' },
+    { name: 'Desert Sage',     hex:'#6A7E74', finish:'matte' },
+    { name: 'Teal',            hex:'#74E1C8', finish:'gloss' },
+    { name: 'Lake Blue',       hex:'#1A6DBC', finish:'gloss' },
+    { name: 'Navy Blue',       hex:'#1F3378', finish:'gloss' },
+    { name: 'Marble White',    hex:'#EFEFEA', finish:'gloss',
+      pattern:{ type:'marble', vein:'#D2D3C9' } },
+    { name: 'Black Checkered', hex:'#212123', finish:'gloss', core:'#F6F7F5',
+      pattern:{ type:'checker', a:'#212123', b:'#F4F4F0', perInch:6 } },
+    { name: 'Red Checkered',   hex:'#AD373B', finish:'gloss', core:'#F6F7F5',
+      pattern:{ type:'checker', a:'#AD373B', b:'#F4F4F0', perInch:4.25 } }
+  ],
+  defaultBase: 'Blush Pink',
+  defaultText: 'White'
+};
+
+const byName = n => CONFIG.colors.find(c => c.name === n) || CONFIG.colors[0];
+
+const state = {
+  text: '',
+  font: CONFIG.fonts[0],
+  base: byName(CONFIG.defaultBase),
+  letters: byName(CONFIG.defaultText),
+  border: CONFIG.defaultBorder,
+  dims: null, capIn: 0, pieces: 1
+};
+
+/* ==========================================================
+   1. RASTER — the name, then the offset contour around it
+   ========================================================== */
+const mCv = document.createElement('canvas');
+const mCtx = mCv.getContext('2d');
+const fontSpec = (f, px) => f.weight + ' ' + px + 'px ' + f.css + ', sans-serif';
+
+function buildSilhouettes(text, font, borderIn) {
+  const em = CONFIG.emPx;
+  mCtx.font = fontSpec(font, em);
+  const tm = mCtx.measureText(text);
+  const left  = tm.actualBoundingBoxLeft   || 0;
+  const right = tm.actualBoundingBoxRight  || tm.width;
+  const asc   = tm.actualBoundingBoxAscent  || em * 0.75;
+  const desc  = tm.actualBoundingBoxDescent || em * 0.25;
+  const tW = left + right, tH = asc + desc;
+  if (tW < 2 || tH < 2) return null;
+
+  // Fit the finished tag inside the cut envelope. The border is a fixed
+  // real-world width, so subtract it before solving for scale — that keeps
+  // the border constant whether the name is two letters or twelve.
+  const lugAllow = CONFIG.lugOuterIn * 0.75;
+  const availW = CONFIG.maxWidthIn  - 2 * borderIn;
+  const availH = CONFIG.maxHeightIn - 2 * borderIn - lugAllow;
+  const S = Math.min(availW / tW, availH / tH);   // inches per raster pixel
+  if (!(S > 0) || !isFinite(S)) return null;
+
+  const offPx = borderIn / S;
+  const lugPx = CONFIG.lugOuterIn / S;
+  const pad = Math.ceil(offPx + lugPx * 2 + 8);
+  const W = Math.ceil(tW + pad * 2), H = Math.ceil(tH + pad * 2);
+  if (W > 9000 || H > 5000) return null;
+
+  const ox = pad + left, oy = pad + asc;
+
+  // letters
+  const lc = document.createElement('canvas'); lc.width = W; lc.height = H;
+  const lx = lc.getContext('2d');
+  lx.font = fontSpec(font, em);
+  lx.fillStyle = '#fff'; lx.textBaseline = 'alphabetic';
+  lx.fillText(text, ox, oy);
+
+  // contour: a stroke sits centred on the outline, so half of it goes outward
+  const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+  const bx = bc.getContext('2d');
+  bx.font = fontSpec(font, em);
+  bx.lineJoin = 'round'; bx.lineCap = 'round';
+  bx.lineWidth = offPx * 2;
+  bx.strokeStyle = '#fff'; bx.fillStyle = '#fff';
+  bx.strokeText(text, ox, oy);
+  bx.fillText(text, ox, oy);
+
+  // keyring lug — top-left, proud of the contour, hole punched through
+  const probe = bx.getImageData(0, 0, W, H).data;
+  let xL = -1;
+  for (let x = 0; x < W && xL < 0; x++) {
+    for (let y = 0; y < H; y++) {
+      if (probe[(y * W + x) * 4 + 3] > 128) { xL = x; break; }
+    }
+  }
+  if (xL < 0) return null;
+  let yT = H;
+  const band = Math.min(W - 1, xL + Math.ceil(lugPx * 2));
+  for (let x = xL; x <= band; x++) {
+    for (let y = 0; y < yT; y++) {
+      if (probe[(y * W + x) * 4 + 3] > 128) { yT = y; break; }
+    }
+  }
+
+  // Nudge the lug in and down — but back it off if the hole would end up sitting
+  // behind a letter. The ring has to land in clear base material, so the requested
+  // inset is a target, not a promise; a tight border simply has less room for it.
+  const lettersData = lx.getImageData(0, 0, W, H).data;
+  const clearPx = (CONFIG.lugHoleIn + CONFIG.lugClearIn) / S;
+  const anchorX = xL + lugPx * 0.30, anchorY = yT + lugPx * 0.20;
+  const want = CONFIG.lugInsetIn / S;
+
+  const hitsLetters = (px, py) => {
+    const r = Math.ceil(clearPx), r2 = clearPx * clearPx;
+    const x0 = Math.max(0, Math.floor(px - r)), x1 = Math.min(W - 1, Math.ceil(px + r));
+    const y0 = Math.max(0, Math.floor(py - r)), y1 = Math.min(H - 1, Math.ceil(py + r));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - px, dy = y - py;
+        if (dx * dx + dy * dy > r2) continue;
+        if (lettersData[(y * W + x) * 4 + 3] > 128) return true;
+      }
+    }
+    return false;
+  };
+
+  // Walk from the requested inset back out along the diagonal until clear.
+  let cx = anchorX, cy = anchorY;
+  for (let k = 10; k >= -12; k--) {
+    const t = k / 10;
+    const tx = anchorX + want * t, ty = anchorY + want * t;
+    if (!hitsLetters(tx, ty)) { cx = tx; cy = ty; break; }
+  }
+
+  bx.beginPath(); bx.arc(cx, cy, lugPx, 0, Math.PI * 2); bx.fill();
+  // The hole is deliberately NOT punched here. Letter counters get filled with
+  // acrylic, and the only way to fill those without also filling the keyring hole
+  // is to add the keyring back afterwards as the one permitted hole.
+
+  return {
+    W, H, S, capIn: tH * S,
+    lug: { x: cx, y: cy },
+    letters: lettersData,
+    base:    bx.getImageData(0, 0, W, H).data
+  };
+}
+
+/* ==========================================================
+   2. TRACE — marching squares, alpha to closed loops
+   ========================================================== */
+function traceLoops(data, W, H) {
+  const bits = new Uint8Array(W * H);
+  for (let i = 0, n = W * H; i < n; i++) bits[i] = data[i * 4 + 3] > 128 ? 1 : 0;
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : bits[y * W + x];
+
+  const segs = [];
+  const push = (a, b) => segs.push({ ax:a[0], ay:a[1], bx:b[0], by:b[1], used:false });
+
+  for (let y = -1; y < H; y++) {
+    for (let x = -1; x < W; x++) {
+      const tl = at(x,y), tr = at(x+1,y), br = at(x+1,y+1), bl = at(x,y+1);
+      const idx = tl*8 + tr*4 + br*2 + bl;
+      if (idx === 0 || idx === 15) continue;
+      const T=[x+0.5,y], R=[x+1,y+0.5], B=[x+0.5,y+1], L=[x,y+0.5];
+      switch (idx) {
+        case 1:  push(L,B); break;
+        case 2:  push(B,R); break;
+        case 3:  push(L,R); break;
+        case 4:  push(R,T); break;
+        case 5:  push(R,T); push(L,B); break;
+        case 6:  push(B,T); break;
+        case 7:  push(L,T); break;
+        case 8:  push(T,L); break;
+        case 9:  push(T,B); break;
+        case 10: push(T,L); push(B,R); break;
+        case 11: push(T,R); break;
+        case 12: push(R,L); break;
+        case 13: push(R,B); break;
+        case 14: push(B,L); break;
+      }
+    }
+  }
+  if (!segs.length) return [];
+
+  const key = (x,y) => (x*2) + '_' + (y*2);
+  const map = new Map();
+  for (const s of segs) {
+    const k = key(s.ax, s.ay);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(s);
+  }
+
+  const loops = [];
+  for (const seed of segs) {
+    if (seed.used) continue;
+    const pts = []; let cur = seed;
+    while (cur && !cur.used) {
+      cur.used = true; pts.push([cur.ax, cur.ay]);
+      const nxt = map.get(key(cur.bx, cur.by));
+      cur = nxt ? nxt.find(s => !s.used) : null;
+    }
+    if (pts.length > 6) loops.push(pts);
+  }
+  return loops;
+}
+
+function simplify(pts, eps) {
+  if (pts.length < 5) return pts;
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const seg = stack.pop(), a = seg[0], b = seg[1];
+    if (b - a < 2) continue;
+    const x1 = pts[a][0], y1 = pts[a][1], x2 = pts[b][0], y2 = pts[b][1];
+    const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx,dy) || 1e-6;
+    let far = -1, fd = eps;
+    for (let i = a+1; i < b; i++) {
+      const d = Math.abs(dy*(pts[i][0]-x1) - dx*(pts[i][1]-y1)) / len;
+      if (d > fd) { fd = d; far = i; }
+    }
+    if (far > 0) { keep[far] = 1; stack.push([a,far],[far,b]); }
+  }
+  const out = [];
+  for (let i = 0; i < pts.length; i++) if (keep[i]) out.push(pts[i]);
+  return out.length >= 3 ? out : pts;
+}
+
+function areaOf(pts) {
+  let a = 0;
+  for (let i = 0, n = pts.length; i < n; i++) {
+    const p = pts[i], q = pts[(i+1) % n];
+    a += p[0]*q[1] - q[0]*p[1];
+  }
+  return a / 2;
+}
+
+function inside(pt, poly) {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if ((yi > pt[1]) !== (yj > pt[1]) &&
+        pt[0] < (xj-xi)*(pt[1]-yi)/((yj-yi) || 1e-9) + xi) hit = !hit;
+  }
+  return hit;
+}
+
+/* loops -> THREE.Shape[] in inches, centred on the raster.
+   dropHoles keeps only the outermost contours, so letter counters fill solid. */
+function loopsToShapes(loops, W, H, S, dropHoles) {
+  const clean = loops.map(l => simplify(l, 0.8))
+                     .filter(l => l.length >= 3 && Math.abs(areaOf(l)) > 6);
+  if (!clean.length) return { shapes: [], outerCount: 0 };
+
+  const toIn = p => [ (p[0] - W/2) * S, (H/2 - p[1]) * S ];
+  const polys = clean.map(l => ({ pts: l.map(toIn) }));
+  polys.forEach(p => { p.abs = Math.abs(areaOf(p.pts)); p.depth = 0; });
+  for (const p of polys)
+    for (const q of polys)
+      if (p !== q && q.abs > p.abs && inside(p.pts[0], q.pts)) p.depth++;
+
+  const outers = dropHoles ? polys.filter(p => p.depth === 0)
+                           : polys.filter(p => p.depth % 2 === 0);
+  const holes  = dropHoles ? [] : polys.filter(p => p.depth % 2 === 1);
+
+  const shapes = outers.map(o => {
+    const s = new THREE.Shape(o.pts.map(p => new THREE.Vector2(p[0], p[1])));
+    s._owner = o; return s;
+  });
+  for (const h of holes) {
+    let host = null;
+    for (const s of shapes) {
+      const o = s._owner;
+      if (o.depth === h.depth - 1 && inside(h.pts[0], o.pts)) {
+        if (!host || o.abs < host._owner.abs) host = s;
+      }
+    }
+    if (host) host.holes.push(new THREE.Path(h.pts.map(p => new THREE.Vector2(p[0], p[1]))));
+  }
+  return { shapes, outerCount: polys.filter(p => p.depth === 0).length };
+}
+
+/* The keyring is the only hole the base is allowed to have. */
+function addKeyHole(shapes, x, y, r) {
+  let host = null;
+  for (const s of shapes) {
+    if (inside([x, y], s._owner.pts)) {
+      if (!host || s._owner.abs < host._owner.abs) host = s;
+    }
+  }
+  if (!host) host = shapes[0];
+  if (!host) return;
+  const p = new THREE.Path();
+  p.absarc(x, y, r, 0, Math.PI * 2, true);
+  host.holes.push(p);
+}
+
+/* ==========================================================
+   3. TEXTURES — generated, not photographed
+   ========================================================== */
+function checkerTexture(a, b) {
+  const N = 8, px = 32, size = N * px;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.fillStyle = b; g.fillRect(0, 0, size, size);
+  g.fillStyle = a;
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++)
+      if ((x + y) % 2 === 0) g.fillRect(x*px, y*px, px, px);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return { tex: t, squaresPerTile: N };
+}
+
+/* tileable value-noise turbulence -> marble veining */
+function marbleTexture(base, vein) {
+  const N = 512;
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d');
+  const img = g.createImageData(N, N);
+
+  const octaves = 4, grids = [], amps = [];
+  for (let o = 0; o < octaves; o++) {
+    const G = 8 * Math.pow(2, o), arr = new Float32Array(G * G);
+    for (let i = 0; i < arr.length; i++) arr[i] = Math.random();
+    grids.push({ G: G, arr: arr }); amps.push(1 / Math.pow(2, o));
+  }
+  const smooth = t => t * t * (3 - 2 * t);
+  function sample(o, u, v) {
+    const G = grids[o].G, arr = grids[o].arr;
+    const x = u * G, y = v * G;
+    const x0 = Math.floor(x), y0 = Math.floor(y);
+    const fx = smooth(x - x0), fy = smooth(y - y0);
+    const i = (xx, yy) => arr[(((yy % G) + G) % G) * G + (((xx % G) + G) % G)];
+    const a = i(x0,y0), b = i(x0+1,y0), cc = i(x0,y0+1), d = i(x0+1,y0+1);
+    return (a*(1-fx) + b*fx)*(1-fy) + (cc*(1-fx) + d*fx)*fy;
+  }
+
+  const bcol = new THREE.Color(base), vcol = new THREE.Color(vein);
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const u = x / N, v = y / N;
+      let turb = 0, norm = 0;
+      for (let o = 0; o < octaves; o++) { turb += sample(o,u,v) * amps[o]; norm += amps[o]; }
+      turb /= norm;
+      // periodic in u so the tile wraps; turbulence bends the bands
+      const s = Math.sin((u * 3 + turb * 1.15) * Math.PI * 2);
+      let t = Math.pow((s + 1) / 2, 1.6);
+      const i = (y * N + x) * 4;
+      img.data[i]   = (bcol.r + (vcol.r - bcol.r) * t) * 255;
+      img.data[i+1] = (bcol.g + (vcol.g - bcol.g) * t) * 255;
+      img.data[i+2] = (bcol.b + (vcol.b - bcol.b) * t) * 255;
+      img.data[i+3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+/* ==========================================================
+   4. SCENE
+   ========================================================== */
+const stage = document.getElementById('stage');
+const view  = document.getElementById('view');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas: view, antialias:true, alpha:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const MAXANISO = renderer.capabilities.getMaxAnisotropy();
+
+const scene  = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+camera.position.set(0, 0, 9);
+
+const pivot = new THREE.Group(); scene.add(pivot);
+const model = new THREE.Group(); pivot.add(model);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xa8b3a4, 0.52));
+const keyLight = new THREE.DirectionalLight(0xfffaf2, 0.85);
+keyLight.position.set(2.2, 4.0, 4.6);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.near = 0.5; keyLight.shadow.camera.far = 20;
+keyLight.shadow.camera.left = -5; keyLight.shadow.camera.right = 5;
+keyLight.shadow.camera.top = 5; keyLight.shadow.camera.bottom = -5;
+keyLight.shadow.radius = 3;
+scene.add(keyLight);
+// a second hard light — acrylic reads as acrylic because of the second highlight
+const kick = new THREE.DirectionalLight(0xffffff, 0.45);
+kick.position.set(-3.4, 2.4, 3.0); scene.add(kick);
+const rim = new THREE.DirectionalLight(0xdfeaf0, 0.30);
+rim.position.set(-1, 1.5, -4); scene.add(rim);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.16 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -1.2; ground.receiveShadow = true;
+scene.add(ground);
+
+/* ---------- materials, cached per colour ---------- */
+const matCache = new Map();
+function materialsFor(col) {
+  if (matCache.has(col.name)) return matCache.get(col.name);
+
+  const gloss = col.finish !== 'matte';
+  const common = {
+    shininess:    gloss ? 100 : 6,
+    specular:     gloss ? 0x5a5a5a : 0x0d0d0d,
+    reflectivity: gloss ? 0.6 : 0.1
+  };
+
+  let cap;
+  if (col.pattern && col.pattern.type === 'checker') {
+    const made = checkerTexture(col.pattern.a, col.pattern.b);
+    const sqIn = 1 / col.pattern.perInch;
+    const r = 1 / (made.squaresPerTile * sqIn);   // extrude UVs arrive in inches
+    made.tex.repeat.set(r, r);
+    made.tex.anisotropy = MAXANISO;
+    cap = new THREE.MeshPhongMaterial(Object.assign({ map: made.tex, color: 0xffffff }, common));
+  } else if (col.pattern && col.pattern.type === 'marble') {
+    const tex = marbleTexture(col.hex, col.pattern.vein);
+    tex.repeat.set(1/4.5, 1/4.5);                 // one tile ≈ 4.5", so it never visibly repeats
+    tex.anisotropy = MAXANISO;
+    cap = new THREE.MeshPhongMaterial(Object.assign({ map: tex, color: 0xffffff }, common));
+  } else {
+    cap = new THREE.MeshPhongMaterial(Object.assign({ color: col.hex }, common));
+  }
+
+  // the cut edge shows the core, which on a printed sheet is not the print
+  const side = new THREE.MeshPhongMaterial(Object.assign({ color: col.core || col.hex }, common));
+
+  // printed sheets carry the pattern on the front face only; the back is bare core.
+  // Cast sheets (marble) have their character all the way through, so both faces match.
+  const printed = !!(col.pattern && col.pattern.type === 'checker');
+  const back = printed
+    ? new THREE.MeshPhongMaterial(Object.assign({ color: col.core || col.hex }, common))
+    : cap;
+
+  const set = [cap, side, back];   // 0 = front, 1 = cut edge, 2 = back
+  matCache.set(col.name, set);
+  return set;
+}
+
+/* ExtrudeGeometry puts both lids in one group, so front and back can't differ.
+   Re-group by face normal instead: +Z front, -Z back, everything else the edge. */
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
+const _ab = new THREE.Vector3(), _ac = new THREE.Vector3(), _n = new THREE.Vector3();
+function splitFaceGroups(geo) {
+  const pos = geo.attributes.position;
+  const tris = pos.count / 3;
+  if (!tris) return;
+  const idx = new Uint8Array(tris);
+  for (let t = 0; t < tris; t++) {
+    _a.fromBufferAttribute(pos, t*3);
+    _b.fromBufferAttribute(pos, t*3 + 1);
+    _c.fromBufferAttribute(pos, t*3 + 2);
+    _ab.subVectors(_b, _a); _ac.subVectors(_c, _a);
+    _n.crossVectors(_ab, _ac).normalize();
+    idx[t] = _n.z > 0.5 ? 0 : (_n.z < -0.5 ? 2 : 1);
+  }
+  geo.clearGroups();
+  let start = 0, cur = idx[0];
+  for (let t = 1; t < tris; t++) {
+    if (idx[t] !== cur) { geo.addGroup(start*3, (t-start)*3, cur); start = t; cur = idx[t]; }
+  }
+  geo.addGroup(start*3, (tris-start)*3, cur);
+}
+
+/* ---------- hardware: split ring ---------- */
+let steelMat = null;
+function steel() {
+  if (!steelMat) steelMat = new THREE.MeshPhongMaterial({
+    color: 0xB4B9BF, specular: 0xFFFFFF, shininess: 210, reflectivity: 0.9
+  });
+  return steelMat;
+}
+
+let hardware = null;
+function disposeHardware() {
+  if (!hardware) return;
+  hardware.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  model.remove(hardware);
+  hardware = null;
+}
+
+function buildHardware(hx, hy) {
+  disposeHardware();
+  if (!CONFIG.showRing) return;
+
+  const g = new THREE.Group();
+  // split ring — its wire runs through the punched hole
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(CONFIG.lugHoleIn, 0.021, 10, 48), steel());
+  ring.position.set(hx, hy, CONFIG.sheetIn / 2);
+  ring.castShadow = true;
+  g.add(ring);
+
+  model.add(g);
+  hardware = g;
+}
+
+let baseMesh = null, textMesh = null;
+function disposeModel() {
+  [baseMesh, textMesh].forEach(m => { if (m) { model.remove(m); m.geometry.dispose(); } });
+  baseMesh = textMesh = null;
+  disposeHardware();
+}
+
+let targetDist = 9;
+
+function rebuild() {
+  const text = state.text.trim();
+  disposeModel();
+  if (!text) { state.dims = null; state.pieces = 1; paint(); return; }
+
+  const raw = buildSilhouettes(text, state.font, state.border);
+  if (!raw) { state.dims = null; paint(); return; }
+
+  const baseSet = loopsToShapes(traceLoops(raw.base, raw.W, raw.H), raw.W, raw.H, raw.S, true);
+  const txtSet  = loopsToShapes(traceLoops(raw.letters, raw.W, raw.H), raw.W, raw.H, raw.S, false);
+  if (!baseSet.shapes.length) { state.dims = null; paint(); return; }
+
+  const holeX = (raw.lug.x - raw.W / 2) * raw.S;
+  const holeY = (raw.H / 2 - raw.lug.y) * raw.S;
+  addKeyHole(baseSet.shapes, holeX, holeY, CONFIG.lugHoleIn);
+
+  const t = CONFIG.sheetIn;
+  const baseGeo = new THREE.ExtrudeGeometry(baseSet.shapes, { depth:t, bevelEnabled:false, steps:1 });
+  splitFaceGroups(baseGeo);
+  baseMesh = new THREE.Mesh(baseGeo, materialsFor(state.base));
+  baseMesh.castShadow = true;
+  model.add(baseMesh);
+
+  if (txtSet.shapes.length) {
+    const txtGeo = new THREE.ExtrudeGeometry(txtSet.shapes, { depth:t, bevelEnabled:false, steps:1 });
+    txtGeo.translate(0, 0, t - 0.001);
+    splitFaceGroups(txtGeo);
+    textMesh = new THREE.Mesh(txtGeo, materialsFor(state.letters));
+    textMesh.castShadow = true;
+    model.add(textMesh);
+  }
+
+  buildHardware(holeX, holeY);
+
+  baseGeo.computeBoundingBox();
+  const bb = baseGeo.boundingBox;
+  const w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y;
+
+  // Centre and frame on everything visible, hardware included — but the
+  // dimensions we report stay the tag alone, since that is what gets cut.
+  model.position.set(0, 0, 0);
+  const box  = new THREE.Box3().setFromObject(model);
+  const ctr  = box.getCenter(new THREE.Vector3());
+  const span = box.getSize(new THREE.Vector3());
+  model.position.set(-ctr.x, -ctr.y, -ctr.z);
+
+  state.dims = { w: w, h: h, t: t * 2 };
+  state.capIn = raw.capIn;
+  state.pieces = baseSet.outerCount;
+
+  const aspect = stage.clientWidth / Math.max(stage.clientHeight, 1);
+  const fitW = span.x / Math.max(aspect, 0.35);
+  targetDist = Math.max(3, Math.min(
+    (Math.max(fitW, span.y) / 2) / Math.tan((camera.fov/2) * Math.PI/180) * 1.5 + 1.0, 34));
+  ground.position.y = -(span.y / 2 + 0.7);
+
+  paint();
+}
+
+/* ---------- orbit ---------- */
+let rotY = -0.32, rotX = -0.15, velY = 0, velX = 0;
+let dragging = false, lastX = 0, lastY = 0, idle = 0, curDist = 9;
+
+stage.addEventListener('pointerdown', e => {
+  dragging = true; idle = 0; stage.classList.add('dragging');
+  lastX = e.clientX; lastY = e.clientY;
+});
+window.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  velY = (e.clientX - lastX) * 0.0085;
+  velX = (e.clientY - lastY) * 0.0060;
+  rotY += velY; rotX = Math.max(-0.85, Math.min(0.85, rotX + velX));
+  lastX = e.clientX; lastY = e.clientY;
+  if (e.cancelable) e.preventDefault();
+}, { passive:false });
+const endDrag = () => { dragging = false; stage.classList.remove('dragging'); };
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+stage.addEventListener('wheel', e => {
+  targetDist = Math.max(2.5, Math.min(40, targetDist + e.deltaY * 0.012));
+  e.preventDefault();
+}, { passive:false });
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+(function tick() {
+  requestAnimationFrame(tick);
+  if (!dragging) {
+    velY *= 0.93; velX *= 0.93;
+    rotY += velY; rotX = Math.max(-0.85, Math.min(0.85, rotX + velX));
+    idle++;
+    if (!reduceMotion && idle > 150 && Math.abs(velY) < 0.0008) rotY += Math.sin(idle * 0.006) * 0.0016;
+  }
+  curDist += (targetDist - curDist) * 0.12;
+  camera.position.z = curDist;
+  pivot.rotation.y += (rotY - pivot.rotation.y) * 0.16;
+  pivot.rotation.x += (rotX - pivot.rotation.x) * 0.16;
+  renderer.render(scene, camera);
+})();
+
+/* ==========================================================
+   5. UI
+   ========================================================== */
+const el = id => document.getElementById(id);
+el('eyebrow').textContent = CONFIG.brandLine;
+el('max').textContent = CONFIG.maxChars;
+el('name').maxLength = CONFIG.maxChars;
+
+const borderLabel = v => {
+  const m = CONFIG.borders.find(b => b.value === v);
+  return m ? m.label : v + '"';
+};
+
+/* fonts */
+const fontsBox = el('fonts');
+CONFIG.fonts.forEach(f => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.type = 'button';
+  b.setAttribute('aria-pressed', String(f === state.font));
+  b.innerHTML = '<span class="sample">Abc</span><span class="nm"></span>';
+  const s = b.querySelector('.sample');
+  s.style.fontFamily = f.css + ', sans-serif';
+  s.style.fontWeight = f.weight;
+  b.querySelector('.nm').textContent = f.note;
+  b.title = f.name;
+  b.onclick = () => {
+    state.font = f;
+    Array.prototype.forEach.call(fontsBox.children, c => c.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    el('fontPick').textContent = f.name;
+    rebuild();
+  };
+  fontsBox.appendChild(b);
+});
+el('fontPick').textContent = state.font.name;
+
+/* swatches — patterned colours show a miniature of the real pattern */
+function styleSwatch(b, c) {
+  if (c.pattern && c.pattern.type === 'checker') {
+    const s = 7;
+    b.style.backgroundColor = c.pattern.b;
+    b.style.backgroundImage =
+      'linear-gradient(45deg,'+c.pattern.a+' 25%,transparent 25%,transparent 75%,'+c.pattern.a+' 75%),' +
+      'linear-gradient(45deg,'+c.pattern.a+' 25%,transparent 25%,transparent 75%,'+c.pattern.a+' 75%)';
+    b.style.backgroundSize = (s*2)+'px '+(s*2)+'px';
+    b.style.backgroundPosition = '0 0,'+s+'px '+s+'px';
+  } else if (c.pattern && c.pattern.type === 'marble') {
+    b.style.backgroundImage =
+      'radial-gradient(circle at 32% 28%,'+c.hex+' 0%,'+c.pattern.vein+' 34%,'+c.hex+' 58%,'+c.pattern.vein+' 100%)';
+  } else {
+    b.style.backgroundColor = c.hex;
+  }
+}
+
+function buildSwatches(boxId, pickId, which) {
+  const box = el(boxId);
+  CONFIG.colors.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'sw'; b.type = 'button';
+    styleSwatch(b, c);
+    b.title = c.name; b.setAttribute('aria-label', c.name);
+    b.setAttribute('aria-pressed', String((which === 'base' ? state.base : state.letters) === c));
+    b.onclick = () => {
+      if (which === 'base') { state.base = c; if (baseMesh) baseMesh.material = materialsFor(c); }
+      else { state.letters = c; if (textMesh) textMesh.material = materialsFor(c); }
+      Array.prototype.forEach.call(box.children, x => x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');
+      el(pickId).textContent = c.name;
+      paint();
+    };
+    box.appendChild(b);
+  });
+  el(pickId).textContent = (which === 'base' ? state.base : state.letters).name;
+}
+buildSwatches('baseColors','basePick','base');
+buildSwatches('textColors','textPick','text');
+
+/* border */
+const outBox = el('outlines');
+CONFIG.borders.forEach(o => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = o.label;
+  b.setAttribute('aria-pressed', String(o.value === state.border));
+  b.onclick = () => {
+    state.border = o.value;
+    Array.prototype.forEach.call(outBox.children, x => x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    rebuild();
+  };
+  outBox.appendChild(b);
+});
+
+/* name */
+let timer = null;
+el('name').addEventListener('input', e => {
+  state.text = e.target.value;
+  el('count').textContent = state.text.length;
+  el('stageEmpty').hidden = state.text.trim().length > 0;
+  clearTimeout(timer);
+  timer = setTimeout(rebuild, 140);
+});
+
+/* readouts + manufacturing checks */
+function designCode() {
+  if (!state.text.trim() || !state.dims) return '';
+  return state.text.trim().toUpperCase() +
+    '  \u00b7  ' + state.font.name +
+    '  \u00b7  base ' + state.base.name +
+    '  \u00b7  letters ' + state.letters.name +
+    '  \u00b7  border ' + borderLabel(state.border) +
+    '  \u00b7  ' + state.dims.w.toFixed(1) + '\u00d7' + state.dims.h.toFixed(1) + '"';
+}
+
+function paint() {
+  const has = !!state.text.trim() && !!state.dims;
+  el('dims').textContent = has
+    ? state.dims.w.toFixed(1) + '" \u00d7 ' + state.dims.h.toFixed(1) + '" \u00d7 ' + state.dims.t.toFixed(2) + '"'
+    : '';
+  el('code').value = designCode();
+  el('code').placeholder = 'Your design code appears here';
+
+  let msg = '';
+  if (has && state.pieces > 1) {
+    msg = 'These letters don\u2019t quite touch, so this would cut as ' + state.pieces +
+          ' separate pieces. Try a wider border, or a joined-up script like Pacifico.';
+  } else if (has && state.capIn < CONFIG.minCapIn) {
+    msg = 'That\u2019s a long one \u2014 the letters come out about ' +
+          state.capIn.toFixed(2) + '" tall. Still cuttable, just small.';
+  }
+  const check = el('check');
+  check.textContent = msg; check.hidden = !msg;
+
+  el('add').disabled = !has;
+  el('png').disabled = !has;
+}
+
+/* toast */
+let toastTimer = null;
+function toast(msg) {
+  const t = el('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3800);
+}
+
+async function copyCode() {
+  const code = designCode();
+  try { await navigator.clipboard.writeText(code); return true; }
+  catch (e) {
+    const f = el('code');
+    f.removeAttribute('readonly'); f.select(); f.setSelectionRange(0, 999);
+    const ok = document.execCommand && document.execCommand('copy');
+    f.setAttribute('readonly',''); return !!ok;
+  }
+}
+
+el('add').addEventListener('click', async () => {
+  const payload = {
+    type: 'diaperbagco:keychain',
+    name: state.text.trim(),
+    font: state.font.name,
+    baseColor: state.base.name,
+    letterColor: state.letters.name,
+    borderIn: state.border,
+    widthIn:  state.dims ? +state.dims.w.toFixed(2) : null,
+    heightIn: state.dims ? +state.dims.h.toFixed(2) : null,
+    code: designCode()
+  };
+  try { window.parent.postMessage(payload, '*'); } catch (e) {}
+  const copied = await copyCode();
+  toast(copied ? 'Design copied. Paste it into the box on the next page.'
+               : 'Copy the design code above, then paste it on the next page.');
+  const url = CONFIG.squareItemUrl +
+    (CONFIG.squareItemUrl.indexOf('?') > -1 ? '&' : '?') +
+    'design=' + encodeURIComponent(payload.code);
+  setTimeout(() => window.open(url, '_blank', 'noopener'), 450);
+});
+
+el('png').addEventListener('click', () => {
+  renderer.render(scene, camera);
+  const a = document.createElement('a');
+  a.download = (state.text.trim() || 'name-tag').replace(/\s+/g,'-').toLowerCase() + '-preview.png';
+  a.href = renderer.domElement.toDataURL('image/png');
+  a.click();
+  toast('Preview image saved.');
+});
+
+el('fineprint').textContent =
+  'Cut from 1/8" acrylic with the letters layered on top. Preview is a close approximation \u2014 colors vary slightly between sheets.';
+
+/* ---------- boot ---------- */
+(async function boot() {
+  paint();
+  try {
+    await Promise.allSettled(CONFIG.fonts.map(f => document.fonts.load(fontSpec(f, 64), 'Abcdefg')));
+    await document.fonts.ready;
+  } catch (e) {}
+  const seed = 'Raelynn';
+  el('name').value = seed;
+  state.text = seed;
+  el('count').textContent = seed.length;
+  el('stageEmpty').hidden = true;
+  rebuild();
+})();
+</script>
+</body>
+</html>
