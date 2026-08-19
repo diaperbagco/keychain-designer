@@ -180,7 +180,7 @@ input[type=text]:focus-visible{outline:2px solid var(--accent);outline-offset:1p
           <label for="name">Name</label>
           <span class="pick"><span id="count">0</span>/<span id="max"></span></span>
         </div>
-        <input type="text" id="name" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Raelynn">
+        <input type="text" id="name" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DiaperBagCo">
       </div>
 
       <div class="field">
@@ -1140,7 +1140,7 @@ setTimeout(reportHeight, 1200);
     await Promise.allSettled(CONFIG.fonts.map(f => document.fonts.load(fontSpec(f, 64), 'Abcdefg')));
     await document.fonts.ready;
   } catch (e) {}
-  const seed = 'Raelynn';
+  const seed = 'DiaperBagCo';
   el('name').value = seed;
   state.text = seed;
   el('count').textContent = seed.length;
