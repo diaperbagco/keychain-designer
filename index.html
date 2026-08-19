@@ -180,7 +180,7 @@ input[type=text]:focus-visible{outline:2px solid var(--accent);outline-offset:1p
           <label for="name">Name</label>
           <span class="pick"><span id="count">0</span>/<span id="max"></span></span>
         </div>
-        <input type="text" id="name" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DiaperBagCo">
+        <input type="text" id="name" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Raelynn">
       </div>
 
       <div class="field">
@@ -656,7 +656,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const MAXANISO = renderer.capabilities.getMaxAnisotropy();
 
 const scene  = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 100);
 camera.position.set(0, 0, 9);
 
 const pivot = new THREE.Group(); scene.add(pivot);
@@ -843,10 +843,8 @@ function rebuild() {
   state.capIn = raw.capIn;
   state.pieces = baseSet.outerCount;
 
-  const aspect = stage.clientWidth / Math.max(stage.clientHeight, 1);
-  const fitW = span.x / Math.max(aspect, 0.35);
-  targetDist = Math.max(3, Math.min(
-    (Math.max(fitW, span.y) / 2) / Math.tan((camera.fov/2) * Math.PI/180) * 1.5 + 1.0, 34));
+  lastSpan = { x: span.x, y: span.y };
+  fitCamera();
   ground.position.y = -(span.y / 2 + 0.7);
 
   paint();
@@ -874,16 +872,26 @@ window.addEventListener('pointermove', e => {
 const endDrag = () => { dragging = false; stage.classList.remove('dragging'); };
 window.addEventListener('pointerup', endDrag);
 window.addEventListener('pointercancel', endDrag);
-stage.addEventListener('wheel', e => {
-  targetDist = Math.max(2.5, Math.min(40, targetDist + e.deltaY * 0.012));
-  e.preventDefault();
-}, { passive:false });
+// No wheel zoom on purpose. Embedded in a page, capturing the wheel means the
+// visitor scrolls onto the preview and zooms the tag instead of moving the page.
+
+/* Framing is recomputed on resize as well as on rebuild — an iframe changes size
+   after load, and a distance calculated against the old box reads far too close. */
+let lastSpan = null;
+function fitCamera() {
+  if (!lastSpan) return;
+  const aspect = stage.clientWidth / Math.max(stage.clientHeight, 1);
+  const fitW = lastSpan.x / Math.max(aspect, 0.35);
+  targetDist = Math.max(3, Math.min(
+    (Math.max(fitW, lastSpan.y) / 2) / Math.tan((camera.fov / 2) * Math.PI / 180) * 1.5 + 1.0, 34));
+}
 
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
+  fitCamera();
 }
 new ResizeObserver(resize).observe(stage);
 resize();
@@ -1140,7 +1148,7 @@ setTimeout(reportHeight, 1200);
     await Promise.allSettled(CONFIG.fonts.map(f => document.fonts.load(fontSpec(f, 64), 'Abcdefg')));
     await document.fonts.ready;
   } catch (e) {}
-  const seed = 'DiaperBagCo';
+  const seed = 'Raelynn';
   el('name').value = seed;
   state.text = seed;
   el('count').textContent = seed.length;
