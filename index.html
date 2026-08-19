@@ -211,6 +211,11 @@ const CONFIG = {
   // so the pasted design code lands on the order ticket.
   squareItemUrl: 'https://www.diaperbagco.com/product/name-keychain/3FKN2RPJTDQZQSDPWDVWC4ET',
 
+  // false = the tool lives on the item page itself, so the button only copies
+  // the design and the customer pastes it into the modifier box below.
+  // true  = the tool lives on its own page and the button opens the item page.
+  openItemPage: false,
+
   maxChars: 14,
 
   // ---- physical spec, inches -------------------------------------
@@ -1040,6 +1045,14 @@ el('add').addEventListener('click', async () => {
   };
   try { window.parent.postMessage(payload, '*'); } catch (e) {}
   const copied = await copyCode();
+
+  if (!CONFIG.openItemPage) {
+    toast(copied
+      ? 'Design copied \u2014 paste it into the personalization box on this page, then add to cart.'
+      : 'Copy the design code above, then paste it into the personalization box on this page.');
+    return;
+  }
+
   toast(copied ? 'Design copied. Paste it into the box on the next page.'
                : 'Copy the design code above, then paste it on the next page.');
   const url = CONFIG.squareItemUrl +
@@ -1059,6 +1072,10 @@ el('png').addEventListener('click', () => {
 
 el('fineprint').textContent =
   'Cut from 1/8" acrylic with the letters layered on top. Preview is a close approximation \u2014 colors vary slightly between sheets.';
+
+el('add').textContent = CONFIG.openItemPage
+  ? 'Copy design \u0026 add to cart'
+  : 'Copy my design';
 
 /* ---------- boot ---------- */
 (async function boot() {
