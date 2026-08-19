@@ -30,14 +30,14 @@ body{
   font-size:16px;line-height:1.45;
   -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
 }
-.wrap{max-width:1120px;margin:0 auto;padding:0 0 40px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 0 48px;overflow:visible}
 
 /* ---------- Stage ---------- */
 .stage{
   position:relative;height:min(50vh,440px);min-height:290px;
   background:radial-gradient(120% 90% at 50% 12%, #FFFFFF 0%, #F2F4EF 42%, #DFE4DA 100%);
   border-bottom:1px solid var(--line);
-  overflow:hidden;touch-action:none;cursor:grab;
+  overflow:hidden;touch-action:pan-y;cursor:grab;
 }
 .stage.dragging{cursor:grabbing}
 .stage canvas{display:block;width:100%;height:100%}
@@ -848,11 +848,14 @@ stage.addEventListener('pointerdown', e => {
 });
 window.addEventListener('pointermove', e => {
   if (!dragging) return;
-  velY = (e.clientX - lastX) * 0.0085;
-  velX = (e.clientY - lastY) * 0.0060;
+  const dxRaw = e.clientX - lastX, dyRaw = e.clientY - lastY;
+  velY = dxRaw * 0.0085;
+  velX = dyRaw * 0.0060;
   rotY += velY; rotX = Math.max(-0.85, Math.min(0.85, rotX + velX));
   lastX = e.clientX; lastY = e.clientY;
-  if (e.cancelable) e.preventDefault();
+  // Let a vertical swipe fall through to the page — on a phone inside an iframe,
+  // swallowing it is what strands the reader on the widget.
+  if (e.cancelable && Math.abs(dxRaw) >= Math.abs(dyRaw)) e.preventDefault();
 }, { passive:false });
 const endDrag = () => { dragging = false; stage.classList.remove('dragging'); };
 window.addEventListener('pointerup', endDrag);
@@ -1020,6 +1023,7 @@ function paint() {
 
   el('add').disabled = !has;
   el('png').disabled = !has;
+  if (typeof reportHeight === 'function') reportHeight();
 }
 
 /* toast */
@@ -1088,6 +1092,33 @@ el('add').textContent = CONFIG.openItemPage
   ? 'Copy design \u0026 add to cart'
   : 'Copy my design';
 
+/* ---------- tell the host page how tall we are ----------
+   An iframe with its own scrollbar traps the gesture on iOS. If the host
+   resizes the frame to fit, there is nothing to trap. */
+let lastReported = 0;
+function contentHeight() {
+  const d = document.documentElement, b = document.body;
+  return Math.max(
+    d.scrollHeight, d.offsetHeight, Math.ceil(d.getBoundingClientRect().height),
+    b ? b.scrollHeight : 0, b ? b.offsetHeight : 0
+  );
+}
+function reportHeight() {
+  const h = contentHeight();
+  if (!h || Math.abs(h - lastReported) < 4) return;
+  lastReported = h;
+  try { window.parent.postMessage({ type: 'diaperbagco:height', height: h }, '*'); } catch (e) {}
+}
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(reportHeight);
+  ro.observe(document.documentElement);
+  if (document.body) ro.observe(document.body);
+}
+window.addEventListener('load', reportHeight);
+window.addEventListener('resize', reportHeight);
+setTimeout(reportHeight, 300);
+setTimeout(reportHeight, 1200);
+
 /* ---------- boot ---------- */
 (async function boot() {
   paint();
@@ -1101,6 +1132,7 @@ el('add').textContent = CONFIG.openItemPage
   el('count').textContent = seed.length;
   el('stageEmpty').hidden = true;
   rebuild();
+  reportHeight();
 })();
 </script>
 </body>
